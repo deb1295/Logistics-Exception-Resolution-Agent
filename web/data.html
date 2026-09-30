@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Star Schema Data Model — Apex Logistics</title>
+  <title>Logistics Exception Handler — Relational Data Schema Architecture</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -175,20 +175,22 @@
     /* PowerBI Star Schema Canvas */
     .canvas-container {
       flex: 1;
-      height: calc(100vh - 76px);
+      height: calc(100vh - 78px);
       width: 100vw;
       position: relative;
       background-color: #f8fafc;
       background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
       background-size: 18px 18px;
-      overflow: hidden;
+      overflow: auto;
     }
 
     .model-viewport {
       position: relative;
       width: 100%;
+      min-width: 1000px;
+      min-height: 740px;
       height: 100%;
-      max-width: 1400px;
+      max-width: 1350px;
       margin: 0 auto;
     }
 
@@ -199,6 +201,8 @@
       left: 0;
       width: 100%;
       height: 100%;
+      min-width: 1000px;
+      min-height: 740px;
       pointer-events: none;
       z-index: 10;
     }
@@ -576,6 +580,156 @@
       color: var(--accent-blue);
       font-weight: 600;
     }
+
+    /* Floating Knowledge FAB */
+    .floating-knowledge-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 28px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 30px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px -2px rgba(37, 99, 235, 0.45), 0 0 0 1px rgba(255,255,255,0.1);
+      z-index: 999;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .floating-knowledge-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 10px 25px -2px rgba(37, 99, 235, 0.6);
+      background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 50%, #2563eb 100%);
+    }
+
+    .floating-knowledge-btn .fab-icon {
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: gentle-glow 2.5s infinite alternate ease-in-out;
+    }
+
+    @keyframes gentle-glow {
+      0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255,255,255,0.4)); }
+      100% { transform: scale(1.15); filter: drop-shadow(0 0 6px rgba(255,255,255,0.9)); }
+    }
+
+    /* Story Modal Styles */
+    .story-card-body {
+      padding: 24px 28px;
+      overflow-y: auto;
+      max-height: 72vh;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      line-height: 1.55;
+      color: #334155;
+    }
+
+    .story-hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 16px 20px;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .story-hero-icon {
+      font-size: 32px;
+      background: rgba(255, 255, 255, 0.1);
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .story-hero-text h3 {
+      font-size: 15px;
+      color: #60a5fa;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .story-hero-text p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    .story-chapter {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      transition: all 0.15s ease;
+    }
+
+    .story-chapter:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .story-chapter-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .chapter-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-purple { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+    .badge-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .badge-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+    .story-chapter-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .story-chapter-desc {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+
+    .story-tags-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+
+    .story-tag {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #334155;
+    }
   </style>
 </head>
 <body>
@@ -585,8 +739,8 @@
     <div class="header-left">
       <span class="schema-badge">STAR SCHEMA MODEL</span>
       <div>
-        <span class="brand-title">Apex Logistics Autonomous Agent — Relational Data Fabric</span>
-        <span class="brand-subtitle">PowerBI Schema Architecture & Cardinality Connectors</span>
+        <span class="brand-title">Logistics Exception Handler</span>
+        <span class="brand-subtitle">Relational Data Schema Architecture &amp; Cardinality Connectors</span>
       </div>
     </div>
     <div>
@@ -621,7 +775,7 @@
       </svg>
 
       <!-- 1. TOP CENTER: dim_shipments (Order Master Dimension) -->
-      <div class="table-entity" id="entity-shipments" style="top: 4%; left: 50%; transform: translateX(-50%);" onclick="openInspector('dim_shipments')">
+      <div class="table-entity" id="entity-shipments" style="top: 25px; left: 50%; transform: translateX(-50%);" onclick="openInspector('dim_shipments')">
         <div class="entity-header">
           <span class="entity-name">dim_shipments</span>
           <span class="entity-type-badge">DIM</span>
@@ -659,7 +813,7 @@
       </div>
 
       <!-- 2. TOP RIGHT: dim_ground_truth (Evaluation Benchmark Dimension) -->
-      <div class="table-entity" id="entity-benchmarks" style="top: 6%; left: 83%; transform: translateX(-50%);" onclick="openInspector('dim_ground_truth_scenarios')">
+      <div class="table-entity" id="entity-benchmarks" style="top: 25px; left: 82%; transform: translateX(-50%);" onclick="openInspector('dim_ground_truth_scenarios')">
         <div class="entity-header">
           <span class="entity-name">dim_ground_truth</span>
           <span class="entity-type-badge">EVAL</span>
@@ -693,7 +847,7 @@
       </div>
 
       <!-- 3. MID LEFT: dim_carrier_rules (Carrier SLA Contract Dimension) -->
-      <div class="table-entity" id="entity-carriers" style="top: 48%; left: 16%; transform: translate(-50%, -50%);" onclick="openInspector('dim_carrier_rules')">
+      <div class="table-entity" id="entity-carriers" style="top: 255px; left: 18%; transform: translateX(-50%);" onclick="openInspector('dim_carrier_rules')">
         <div class="entity-header">
           <span class="entity-name">dim_carrier_rules</span>
           <span class="entity-type-badge">DIM</span>
@@ -731,7 +885,7 @@
       </div>
 
       <!-- 4. CENTER HUB: fact_shipment_legs (Core Journey Activity Fact) -->
-      <div class="table-entity center-hub" id="entity-legs" style="top: 48%; left: 50%; transform: translate(-50%, -50%);" onclick="openInspector('fact_shipment_legs')">
+      <div class="table-entity center-hub" id="entity-legs" style="top: 255px; left: 50%; transform: translateX(-50%);" onclick="openInspector('fact_shipment_legs')">
         <div class="entity-header">
           <span class="entity-name">fact_shipment_legs</span>
           <span class="entity-type-badge">CORE FACT</span>
@@ -773,7 +927,7 @@
       </div>
 
       <!-- 5. MID RIGHT: dim_facility_rules (Facility Tariffs Dimension) -->
-      <div class="table-entity" id="entity-facilities" style="top: 48%; left: 84%; transform: translate(-50%, -50%);" onclick="openInspector('dim_facility_rules')">
+      <div class="table-entity" id="entity-facilities" style="top: 255px; left: 82%; transform: translateX(-50%);" onclick="openInspector('dim_facility_rules')">
         <div class="entity-header">
           <span class="entity-name">dim_facility_rules</span>
           <span class="entity-type-badge">DIM</span>
@@ -811,7 +965,7 @@
       </div>
 
       <!-- 6. BOTTOM CENTER: fact_tracking_events (Granular Telemetry Fact) -->
-      <div class="table-entity" id="entity-telemetry" style="bottom: 4%; left: 50%; transform: translateX(-50%);" onclick="openInspector('fact_tracking_events')">
+      <div class="table-entity" id="entity-telemetry" style="top: 495px; left: 50%; transform: translateX(-50%);" onclick="openInspector('fact_tracking_events')">
         <div class="entity-header">
           <span class="entity-name">fact_tracking_events</span>
           <span class="entity-type-badge">FACT</span>
@@ -850,6 +1004,112 @@
 
     </div>
   </main>
+
+  <!-- Floating Knowledge FAB -->
+  <button class="floating-knowledge-btn" onclick="openStoryModal()" title="Click to view the Data Story and Relationships">
+    <span class="fab-icon">💡</span>
+    <span>Data Story &amp; Relationships</span>
+  </button>
+
+  <!-- Modal: Data Story & Architecture Walkthrough -->
+  <div class="modal-backdrop" id="storyModal" onclick="closeStoryOnBackdrop(event)">
+    <div class="modal-card" style="max-width: 860px;">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2>📖 The Logistics Data Story: How Everything Connects</h2>
+          <div class="modal-subtitle">An end-to-end walkthrough of the Star Schema, entity relationships, and autonomous exception diagnosis.</div>
+        </div>
+        <button class="btn-close-modal" onclick="closeStoryModal()">✕</button>
+      </div>
+      <div class="story-card-body">
+        
+        <div class="story-hero-banner">
+          <div class="story-hero-icon">🌐</div>
+          <div class="story-hero-text">
+            <h3>Enterprise Relational Data Fabric</h3>
+            <p>This star schema models real-world multi-modal logistics across Road, Dedicated Freight Corridor (DFC Rail), and Coastal Seaways. Here is how data flows through the system:</p>
+          </div>
+        </div>
+
+        <!-- Chapter 1 -->
+        <div class="story-chapter">
+          <div class="story-chapter-header">
+            <span class="chapter-badge badge-blue">STEP 1 &bull; MASTER CONTRACT</span>
+            <span class="story-chapter-title">The Order Genesis (<code>dim_shipments</code>)</span>
+          </div>
+          <div class="story-chapter-desc">
+            Every shipment begins as a master contract with a high-value customer (e.g., <em>Bharat BioPharma</em> or <em>Tata Advanced Materials</em>). It establishes the declared value (e.g., ₹1.5 Crore Biologics), customer priority tier (<code>VIP_GOLD</code> vs <code>STANDARD</code>), and the strict delivery SLA deadline.
+          </div>
+          <div class="story-tags-row">
+            <span class="story-tag">PK: shipment_id</span>
+            <span class="story-tag">SLA Deadline</span>
+            <span class="story-tag">Customer Tier</span>
+            <span class="story-tag">Declared Value (INR)</span>
+          </div>
+        </div>
+
+        <!-- Chapter 2 -->
+        <div class="story-chapter">
+          <div class="story-chapter-header">
+            <span class="chapter-badge badge-purple">STEP 2 &bull; THE CORE FACT HUB</span>
+            <span class="story-chapter-title">Multi-Modal Journey Decomposition (<code>fact_shipment_legs</code>)</span>
+          </div>
+          <div class="story-chapter-desc">
+            A single shipment does not travel by one vehicle. It is decomposed into <strong>4 sequential multimodal legs</strong>: (1) First-Mile Highway Truck ➔ (2) Western DFC Freight Rail ➔ (3) Coastal Feeder Vessel ➔ (4) Last-Mile Urban Delivery. Each leg is assigned to an operating carrier (e.g., <em>BlueOcean Lines</em>, <em>MetroExpress Rail</em>).
+          </div>
+          <div class="story-tags-row">
+            <span class="story-tag">PK: leg_id</span>
+            <span class="story-tag">FK: shipment_id &rarr; dim_shipments (1 &rarr; N)</span>
+            <span class="story-tag">FK: carrier_id &rarr; dim_carrier_rules (1 &rarr; N)</span>
+          </div>
+        </div>
+
+        <!-- Chapter 3 -->
+        <div class="story-chapter">
+          <div class="story-chapter-header">
+            <span class="chapter-badge badge-amber">STEP 3 &bull; REAL-TIME IoT STREAM</span>
+            <span class="story-chapter-title">Granular Telemetry &amp; Gate Transactions (<code>fact_tracking_events</code>)</span>
+          </div>
+          <div class="story-chapter-desc">
+            As cargo traverses ports, railheads, and highways, high-frequency telemetry events stream in continuously. Each event records GPS milestone scans, customs gate holds, dwell timestamps, and IoT cold-chain sensor readings (°C) to detect temperature excursions or dwell stagnation before deadlines fail.
+          </div>
+          <div class="story-tags-row">
+            <span class="story-tag">PK: event_id</span>
+            <span class="story-tag">FK: leg_id &rarr; fact_shipment_legs (1 &rarr; N)</span>
+            <span class="story-tag">FK: location_node &rarr; dim_facility_rules (1 &rarr; N)</span>
+            <span class="story-tag">Sensor: temperature_celsius</span>
+          </div>
+        </div>
+
+        <!-- Chapter 4 -->
+        <div class="story-chapter">
+          <div class="story-chapter-header">
+            <span class="chapter-badge badge-emerald">STEP 4 &bull; AUTONOMOUS REASONING &amp; GOVERNANCE</span>
+            <span class="story-chapter-title">Contractual Rules, Demurrage &amp; HITL Escalation</span>
+          </div>
+          <div class="story-chapter-desc">
+            When an anomaly occurs (e.g., 85.5h dwell at JNPT Port or cold-chain spike to 8.4°C):
+            <ul style="margin: 6px 0 0 18px; font-size: 11.5px; color: #475569;">
+              <li><strong><code>dim_carrier_rules</code></strong> assesses contractual liability (e.g., Clause 4.2 Carrier Fault vs. Force Majeure) and free-time allowance.</li>
+              <li><strong><code>dim_facility_rules</code></strong> computes exact demurrage penalty fees: <code>Max(0, Dwell - FreeTime) &times; HourlyRate</code>.</li>
+              <li><strong><code>dim_ground_truth</code></strong> benchmark evaluation verifies 100% diagnostic accuracy against real-world test vectors.</li>
+              <li>The LangGraph Agent automatically triggers <strong>Human-In-The-Loop (HITL)</strong> escalation if estimated cost exceeds &ge; ₹1,00,000 INR or cargo is VIP Pharma!</li>
+            </ul>
+          </div>
+          <div class="story-tags-row">
+            <span class="story-tag">Demurrage Calculation</span>
+            <span class="story-tag">Liability Attribution</span>
+            <span class="story-tag">HITL Governance Trigger (&ge; ₹1 Lakh)</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <span>Autonomous Logistics Knowledge Graph</span>
+        <button class="btn-back" style="padding: 4px 12px; font-size: 11px;" onclick="closeStoryModal()">Got it!</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Pop-up Inspector -->
   <div class="modal-backdrop" id="inspectorModal" onclick="closeInspectorOnBackdrop(event)">
@@ -1050,9 +1310,27 @@
       }
     }
 
+    // Story Modal Functions
+    function openStoryModal() {
+      const modal = document.getElementById("storyModal");
+      if (modal) modal.classList.add("show");
+    }
+
+    function closeStoryModal() {
+      const modal = document.getElementById("storyModal");
+      if (modal) modal.classList.remove("show");
+    }
+
+    function closeStoryOnBackdrop(e) {
+      if (e.target.id === "storyModal") {
+        closeStoryModal();
+      }
+    }
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeInspector();
+        closeStoryModal();
       }
     });
 
