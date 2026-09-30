@@ -1,0 +1,68 @@
+{
+  "facilities": {
+    "PORT_JNPT_MUMBAI": {
+      "name": "Jawaharlal Nehru Port Trust (JNPT / Nhava Sheva), Navi Mumbai",
+      "type": "SEAPORT",
+      "state": "Maharashtra",
+      "free_time_hours": 48,
+      "hourly_dwell_charge_inr": 2500.0,
+      "auxiliary_power_charge_hourly_inr": 600.0
+    },
+    "PORT_CHENNAI": {
+      "name": "Chennai Port Container Terminal, Chennai",
+      "type": "SEAPORT",
+      "state": "Tamil Nadu",
+      "free_time_hours": 48,
+      "hourly_dwell_charge_inr": 2200.0,
+      "auxiliary_power_charge_hourly_inr": 550.0
+    },
+    "PORT_KOLKATA_HALDIA": {
+      "name": "Syama Prasad Mookerjee Port / Haldia Dock Complex, Kolkata",
+      "type": "SEAPORT",
+      "state": "West Bengal",
+      "free_time_hours": 72,
+      "hourly_dwell_charge_inr": 2000.0,
+      "auxiliary_power_charge_hourly_inr": 500.0
+    },
+    "ICD_TUGHLAKABAD_DELHI": {
+      "name": "Inland Container Depot (ICD) Tughlakabad Dry Port, Delhi",
+      "type": "INLAND_DRY_PORT_RAIL",
+      "state": "Delhi NCR",
+      "free_time_hours": 24,
+      "hourly_dwell_charge_inr": 1200.0,
+      "auxiliary_power_charge_hourly_inr": 400.0
+    },
+    "FACILITY_DELHI_NCR": {
+      "name": "North India Distribution Hub, Gurugram / Noida",
+      "type": "WAREHOUSE",
+      "state": "Haryana / UP",
+      "free_time_hours": 6,
+      "hourly_dwell_charge_inr": 800.0,
+      "auxiliary_power_charge_hourly_inr": 0.0
+    },
+    "FACILITY_BENGALURU_TECH_PARK": {
+      "name": "South India Electronics Hub, Hosur / Electronic City Bengaluru",
+      "type": "WAREHOUSE",
+      "state": "Karnataka",
+      "free_time_hours": 6,
+      "hourly_dwell_charge_inr": 900.0,
+      "auxiliary_power_charge_hourly_inr": 0.0
+    },
+    "FACILITY_HYDERABAD_PHARMA": {
+      "name": "Genome Valley Pharma Distribution Center, Hyderabad",
+      "type": "WAREHOUSE",
+      "state": "Telangana",
+      "free_time_hours": 6,
+      "hourly_dwell_charge_inr": 1000.0,
+      "auxiliary_power_charge_hourly_inr": 0.0
+    },
+    "FACILITY_CHENNAI_AUTO_HUB": {
+      "name": "Sriperumbudur Automotive Supply Park, Chennai",
+      "type": "WAREHOUSE",
+      "state": "Tamil Nadu",
+      "free_time_hours": 6,
+      "hourly_dwell_charge_inr": 850.0,
+      "auxiliary_power_charge_hourly_inr": 0.0
+    }
+  }
+}

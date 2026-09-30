@@ -1,0 +1,133 @@
+{
+  "carriers": {
+    "BlueOcean_Coastal_Lines": {
+      "carrier_name": "BlueOcean Coastal & Container Shipping Lines",
+      "transport_mode": "COASTAL_OCEAN",
+      "service_level": "PREMIUM_COASTAL",
+      "rules": {
+        "dwell_and_demurrage": {
+          "free_time_hours": 48,
+          "hourly_dwell_rate_inr": 2500.0,
+          "waiver_conditions": [
+            "Carrier-caused coastal feeder vessel breakdown",
+            "Terminal auxiliary reefer power failure attributable to carrier equipment"
+          ]
+        },
+        "cold_chain_sla": {
+          "temp_excursion_tolerance_hours": 2.0,
+          "auxiliary_power_responsibility": "Carrier is 100% liable for auxiliary plug-in and temperature telemetry monitoring during port dwell.",
+          "spoilage_liability_clause": "Clause 4.2: Full cargo indemnity and inspection cost coverage if temperature deviates > 4\u00b0C above limit for > 2 hours due to unmonitored dock power disconnection."
+        },
+        "delay_and_rerouting": {
+          "carrier_fault_triggers": [
+            "Feeder vessel engine failure",
+            "Failure to submit electronic port entry/customs manifest on time"
+          ],
+          "force_majeure_triggers": [
+            "Severe Arabian Sea / Bay of Bengal cyclone warnings (IMD Red Alert)",
+            "Port Trust emergency pilotage suspension"
+          ],
+          "expedited_rebooking_obligation": "Carrier must arrange priority re-booking on next coastal vessel departure within 24 hours of missed sailing."
+        },
+        "financial_caps": {
+          "max_claim_limit_inr": 2000000.0,
+          "claim_filing_window_days": 14
+        }
+      }
+    },
+    "SwiftHaul_India_Logistics": {
+      "carrier_name": "SwiftHaul National Express Trucking",
+      "transport_mode": "TRUCK",
+      "service_level": "STANDARD_HIGHWAY_TRUCK",
+      "rules": {
+        "dwell_and_demurrage": {
+          "free_time_hours": 3,
+          "hourly_dwell_rate_inr": 1200.0,
+          "waiver_conditions": [
+            "Warehouse loading dock delay exceeding 3 hours with GPS timestamp proof"
+          ]
+        },
+        "cold_chain_sla": {
+          "temp_excursion_tolerance_hours": 1.0,
+          "auxiliary_power_responsibility": "Driver must inspect reefer generator fuel levels every 4 hours and maintain backup battery."
+        },
+        "delay_and_rerouting": {
+          "carrier_fault_triggers": [
+            "Truck axle/transmission mechanical failure",
+            "Driver unexcused route deviation"
+          ],
+          "force_majeure_triggers": [
+            "Monsoon highway flash floods / landslide on ghat sections",
+            "State border emergency transport strikes"
+          ],
+          "relief_vehicle_obligation": "Carrier must dispatch replacement tractor within 4 hours if breakdown occurs on Golden Quadrilateral / National Highways."
+        },
+        "financial_caps": {
+          "max_claim_limit_inr": 800000.0,
+          "claim_filing_window_days": 7
+        }
+      }
+    },
+    "MetroExpress_Freight_Rail": {
+      "carrier_name": "MetroExpress Dedicated Freight Rail Systems",
+      "transport_mode": "RAIL",
+      "service_level": "INTERMODAL_DFC_RAIL",
+      "rules": {
+        "dwell_and_demurrage": {
+          "free_time_hours": 24,
+          "hourly_dwell_rate_inr": 1500.0,
+          "waiver_conditions": [
+            "Rail congestion due to Western/Eastern DFC track electrical maintenance"
+          ]
+        },
+        "delay_and_rerouting": {
+          "carrier_fault_triggers": [
+            "Electric locomotive traction motor failure",
+            "Marshalling yard container misplacement"
+          ],
+          "force_majeure_triggers": [
+            "Monsoon track inundation / overhead electrical wire snapping",
+            "Derailment on shared national rail corridor"
+          ],
+          "expedited_rebooking_obligation": "Priority road drayage transfer to nearest alternate terminal if train held > 36 hours."
+        },
+        "financial_caps": {
+          "max_claim_limit_inr": 1200000.0,
+          "claim_filing_window_days": 10
+        }
+      }
+    },
+    "ApexFreight_Deccan": {
+      "carrier_name": "ApexFreight Southern & Eastern Drayage",
+      "transport_mode": "TRUCK",
+      "service_level": "EXPRESS_REGIONAL_TRUCK",
+      "rules": {
+        "dwell_and_demurrage": {
+          "free_time_hours": 4,
+          "hourly_dwell_rate_inr": 1000.0,
+          "waiver_conditions": [
+            "Port gate container scanner queue exceeding 4 hours"
+          ]
+        },
+        "cold_chain_sla": {
+          "temp_excursion_tolerance_hours": 1.5,
+          "auxiliary_power_responsibility": "Live digital telematics stream required every 15 minutes."
+        },
+        "delay_and_rerouting": {
+          "carrier_fault_triggers": [
+            "Chassis tire blowout without spare",
+            "Driver late reporting at container terminal"
+          ],
+          "force_majeure_triggers": [
+            "Coastal storm surge / port gate security lockdown"
+          ],
+          "relief_vehicle_obligation": "Subcontracted relief vehicle dispatch within 3 hours for critical cargo."
+        },
+        "financial_caps": {
+          "max_claim_limit_inr": 1000000.0,
+          "claim_filing_window_days": 10
+        }
+      }
+    }
+  }
+}

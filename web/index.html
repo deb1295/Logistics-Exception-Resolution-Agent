@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Logistics - Exception Resolution Agent</title>
+  <link rel="stylesheet" href="style.css?v=3.1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Header (Dark Theme) -->
+  <header>
+    <div class="brand">
+      <div class="brand-title">Logistics Exception Handler</div>
+      <span class="brand-divider">|</span>
+      <div class="brand-subtitle">Autonomous Shipment Exception Resolution Agent</div>
+    </div>
+    <div class="system-status">
+      <div class="status-pill"><span class="status-dot"></span> LangGraph</div>
+      <div class="status-pill"><span class="status-dot"></span> FastMCP</div>
+      <a href="data.html" class="btn-data-catalog">Knowledge Base</a>
+    </div>
+  </header>
+
+  <!-- Main Split Dashboard (50% Left / 50% Right) -->
+  <main class="dashboard-split-layout">
+
+    <!-- LEFT HALF (50%): Full-Height Minimal Executive Chat Window -->
+    <section class="half-pane left-pane">
+      <div class="dash-card chat-card-full">
+        <div class="dash-card-header">
+          <div class="dash-card-title">
+            <span class="header-icon">💬</span>
+            <span>Autonomous Agent Dialogue</span>
+            <span class="agent-live-badge"><span class="pulse-dot"></span> Active</span>
+          </div>
+          <button id="btnClearChat" class="btn-ghost-sm" title="Clear current dialogue history">Clear Chat</button>
+        </div>
+
+        <!-- Chat Stream -->
+        <div class="chat-stream" id="chatStream">
+          
+          <!-- Welcome Message -->
+          <div class="chat-msg agent-msg">
+            <div class="msg-avatar">🤖</div>
+            <div class="msg-bubble">
+              <div class="msg-header">
+                <span class="msg-author">Apex Resolution Agent</span>
+                <span class="msg-time" id="initTime">Just now</span>
+              </div>
+              <div class="msg-content">
+                <p>Hello Supervisor. I am actively monitoring the nationwide multi-modal freight network across <strong>100 consignments</strong>.</p>
+                <p style="margin-top: 6px; font-size: 12.5px; color: var(--text-muted);">
+                  Currently tracking <strong>30 exceptions</strong> (10 port-stalled at JNPT Nhava Sheva, 10 in-transit breakdowns on NH-48, and 10 recovered delays). Select any shipment from the live status roster on the right or type a custom query below.
+                </p>
+                <div class="chat-prompt-chips">
+                  <span class="prompt-chip" onclick="handleQuickPrompt('Why is SHP-1071 not delivered? Diagnose root cause, liability, and fees.')">⚡ Diagnose SHP-1071 (Port Stall)</span>
+                  <span class="prompt-chip" onclick="handleQuickPrompt('Check active transit status for SHP-1081 on NH-48.')">⚡ Check SHP-1081 (NH-48 Breakdown)</span>
+                  <span class="prompt-chip" onclick="handleQuickPrompt('Was there any exception in SHP-1001?')">⚡ Audit SHP-1001 (On-Time)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Chat Input Bar -->
+        <div class="chat-input-bar">
+          <div class="input-wrapper">
+            <input type="text" id="chatInput" placeholder="Ask a question or enter Shipment ID (e.g. Why is SHP-1071 delayed?)..." autocomplete="off">
+            <button id="btnSend" class="btn-send-msg" title="Send to Agent">
+              <span>Send</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT HALF (50%): Active Shipments & Full Status Update -->
+    <section class="half-pane right-pane">
+      <div class="dash-card status-card-full">
+        <div class="dash-card-header">
+          <div class="dash-card-title">
+            <span>Active Shipments - Network Status</span>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="roster-toolbar">
+          <div class="search-mini-wrapper">
+            <span class="search-mini-icon">🔍</span>
+            <input type="text" id="rosterSearch" placeholder="Search by ID (e.g. SHP-1071), customer, cargo, or origin/dest...">
+          </div>
+          
+          <div class="filter-tabs-row">
+            <button class="filter-pill active" data-filter="ALL">All (100)</button>
+            <button class="filter-pill pill-tab-red" data-filter="UNDELIVERED">🔴 Stalled / Undelivered (10)</button>
+            <button class="filter-pill pill-tab-amber" data-filter="IN_TRANSIT_EXCEPTION">🟠 In-Transit Delay (10)</button>
+            <button class="filter-pill pill-tab-recovered" data-filter="RECOVERED_EXCEPTION">🟡 Recovered (10)</button>
+            <button class="filter-pill pill-tab-green" data-filter="ON_TIME">🟢 On-Time (70)</button>
+          </div>
+        </div>
+
+        <!-- Full Height Status Update Roster (Pre-rendered for Instant Display) -->
+        <div class="shipments-status-roster" id="shipmentsStatusRoster">
+          <div class="shipment-status-card card-stalled" data-shipment-id="SHP-1071" data-status-type="UNDELIVERED">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1071</span>
+                <span class="card-status-badge badge-red">STALLED (UNDELIVERED)</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1071">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-stalled" data-shipment-id="SHP-1072" data-status-type="UNDELIVERED">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1072</span>
+                <span class="card-status-badge badge-red">STALLED (UNDELIVERED)</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1072">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-stalled" data-shipment-id="SHP-1073" data-status-type="UNDELIVERED">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1073</span>
+                <span class="card-status-badge badge-red">STALLED (UNDELIVERED)</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1073">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-stalled" data-shipment-id="SHP-1074" data-status-type="UNDELIVERED">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1074</span>
+                <span class="card-status-badge badge-red">STALLED (UNDELIVERED)</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1074">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-stalled" data-shipment-id="SHP-1075" data-status-type="UNDELIVERED">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1075</span>
+                <span class="card-status-badge badge-red">STALLED (UNDELIVERED)</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1075">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-stalled" data-shipment-id="SHP-1076" data-status-type="UNDELIVERED">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1076</span>
+                <span class="card-status-badge badge-red">STALLED (UNDELIVERED)</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1076">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-stalled" data-shipment-id="SHP-1077" data-status-type="UNDELIVERED">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1077</span>
+                <span class="card-status-badge badge-red">STALLED (UNDELIVERED)</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1077">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-stalled" data-shipment-id="SHP-1078" data-status-type="UNDELIVERED">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1078</span>
+                <span class="card-status-badge badge-red">STALLED (UNDELIVERED)</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1078">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-stalled" data-shipment-id="SHP-1079" data-status-type="UNDELIVERED">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1079</span>
+                <span class="card-status-badge badge-red">STALLED (UNDELIVERED)</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1079">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-stalled" data-shipment-id="SHP-1080" data-status-type="UNDELIVERED">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1080</span>
+                <span class="card-status-badge badge-red">STALLED (UNDELIVERED)</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1080">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-transit-delay" data-shipment-id="SHP-1081" data-status-type="IN_TRANSIT_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1081</span>
+                <span class="card-status-badge badge-amber">IN-TRANSIT BREAKDOWN</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1081">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-transit-delay" data-shipment-id="SHP-1082" data-status-type="IN_TRANSIT_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1082</span>
+                <span class="card-status-badge badge-amber">IN-TRANSIT BREAKDOWN</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1082">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-transit-delay" data-shipment-id="SHP-1083" data-status-type="IN_TRANSIT_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1083</span>
+                <span class="card-status-badge badge-amber">IN-TRANSIT BREAKDOWN</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1083">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-transit-delay" data-shipment-id="SHP-1084" data-status-type="IN_TRANSIT_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1084</span>
+                <span class="card-status-badge badge-amber">IN-TRANSIT BREAKDOWN</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1084">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-transit-delay" data-shipment-id="SHP-1085" data-status-type="IN_TRANSIT_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1085</span>
+                <span class="card-status-badge badge-amber">IN-TRANSIT BREAKDOWN</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1085">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-transit-delay" data-shipment-id="SHP-1086" data-status-type="IN_TRANSIT_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1086</span>
+                <span class="card-status-badge badge-amber">IN-TRANSIT BREAKDOWN</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1086">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-transit-delay" data-shipment-id="SHP-1087" data-status-type="IN_TRANSIT_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1087</span>
+                <span class="card-status-badge badge-amber">IN-TRANSIT BREAKDOWN</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1087">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-transit-delay" data-shipment-id="SHP-1088" data-status-type="IN_TRANSIT_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1088</span>
+                <span class="card-status-badge badge-amber">IN-TRANSIT BREAKDOWN</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1088">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-transit-delay" data-shipment-id="SHP-1089" data-status-type="IN_TRANSIT_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1089</span>
+                <span class="card-status-badge badge-amber">IN-TRANSIT BREAKDOWN</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1089">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-transit-delay" data-shipment-id="SHP-1090" data-status-type="IN_TRANSIT_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1090</span>
+                <span class="card-status-badge badge-amber">IN-TRANSIT BREAKDOWN</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1090">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-recovered" data-shipment-id="SHP-1061" data-status-type="RECOVERED_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1061</span>
+                <span class="card-status-badge badge-amber">RECOVERED DELAY</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1061">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-recovered" data-shipment-id="SHP-1062" data-status-type="RECOVERED_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1062</span>
+                <span class="card-status-badge badge-amber">RECOVERED DELAY</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1062">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-recovered" data-shipment-id="SHP-1063" data-status-type="RECOVERED_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1063</span>
+                <span class="card-status-badge badge-amber">RECOVERED DELAY</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1063">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-recovered" data-shipment-id="SHP-1064" data-status-type="RECOVERED_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1064</span>
+                <span class="card-status-badge badge-amber">RECOVERED DELAY</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1064">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-recovered" data-shipment-id="SHP-1065" data-status-type="RECOVERED_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1065</span>
+                <span class="card-status-badge badge-amber">RECOVERED DELAY</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1065">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-recovered" data-shipment-id="SHP-1066" data-status-type="RECOVERED_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1066</span>
+                <span class="card-status-badge badge-amber">RECOVERED DELAY</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1066">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-recovered" data-shipment-id="SHP-1067" data-status-type="RECOVERED_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1067</span>
+                <span class="card-status-badge badge-amber">RECOVERED DELAY</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1067">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-recovered" data-shipment-id="SHP-1068" data-status-type="RECOVERED_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1068</span>
+                <span class="card-status-badge badge-amber">RECOVERED DELAY</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1068">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-recovered" data-shipment-id="SHP-1069" data-status-type="RECOVERED_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1069</span>
+                <span class="card-status-badge badge-amber">RECOVERED DELAY</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1069">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-recovered" data-shipment-id="SHP-1070" data-status-type="RECOVERED_EXCEPTION">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1070</span>
+                <span class="card-status-badge badge-amber">RECOVERED DELAY</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1070">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1091" data-status-type="IN_TRANSIT_NOMINAL">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1091</span>
+                <span class="card-status-badge badge-blue">IN-TRANSIT (SCHEDULED)</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1091">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1092" data-status-type="IN_TRANSIT_NOMINAL">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1092</span>
+                <span class="card-status-badge badge-blue">IN-TRANSIT (SCHEDULED)</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1092">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1093" data-status-type="IN_TRANSIT_NOMINAL">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1093</span>
+                <span class="card-status-badge badge-blue">IN-TRANSIT (SCHEDULED)</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1093">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1094" data-status-type="IN_TRANSIT_NOMINAL">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1094</span>
+                <span class="card-status-badge badge-blue">IN-TRANSIT (SCHEDULED)</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1094">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1095" data-status-type="IN_TRANSIT_NOMINAL">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1095</span>
+                <span class="card-status-badge badge-blue">IN-TRANSIT (SCHEDULED)</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1095">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1096" data-status-type="IN_TRANSIT_NOMINAL">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1096</span>
+                <span class="card-status-badge badge-blue">IN-TRANSIT (SCHEDULED)</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1096">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1097" data-status-type="IN_TRANSIT_NOMINAL">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1097</span>
+                <span class="card-status-badge badge-blue">IN-TRANSIT (SCHEDULED)</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1097">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1098" data-status-type="IN_TRANSIT_NOMINAL">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1098</span>
+                <span class="card-status-badge badge-blue">IN-TRANSIT (SCHEDULED)</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1098">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1099" data-status-type="IN_TRANSIT_NOMINAL">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1099</span>
+                <span class="card-status-badge badge-blue">IN-TRANSIT (SCHEDULED)</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1099">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1100" data-status-type="IN_TRANSIT_NOMINAL">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1100</span>
+                <span class="card-status-badge badge-blue">IN-TRANSIT (SCHEDULED)</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1100">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1001" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1001</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1001">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1002" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1002</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1002">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1003" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1003</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1003">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1004" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1004</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1004">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1005" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1005</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1005">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1006" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1006</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1006">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1007" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1007</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1007">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1008" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1008</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1008">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1009" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1009</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1009">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1010" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1010</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1010">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1011" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1011</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1011">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1012" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1012</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1012">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1013" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1013</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1013">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1014" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1014</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1014">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1015" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1015</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1015">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1016" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1016</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1016">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1017" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1017</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1017">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1018" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1018</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1018">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1019" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1019</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1019">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1020" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1020</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1020">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1021" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1021</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1021">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1022" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1022</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1022">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1023" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1023</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1023">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1024" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1024</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1024">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1025" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1025</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1025">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1026" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1026</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1026">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1027" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1027</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1027">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1028" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1028</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1028">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1029" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1029</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1029">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1030" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1030</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1030">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1031" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1031</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1031">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1032" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1032</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1032">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1033" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1033</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1033">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1034" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1034</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1034">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1035" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1035</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1035">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1036" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1036</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1036">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1037" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1037</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1037">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1038" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1038</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1038">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1039" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1039</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1039">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1040" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1040</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1040">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1041" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1041</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1041">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1042" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1042</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1042">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1043" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1043</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1043">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1044" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1044</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1044">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1045" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1045</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1045">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1046" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1046</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1046">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1047" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1047</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1047">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1048" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1048</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1048">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1049" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1049</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1049">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1050" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1050</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1050">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1051" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1051</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Bharat BioPharma Laboratories</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1051">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1052" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1052</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1052">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1053" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1053</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1053">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1054" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1054</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1054">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1055" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1055</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1055">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1056" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1056</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Indus Industrial &amp; Heavy Machinery</span>
+                <span class="card-value-tag">₹1.80 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Diagnostic Biologics &amp; Plasma</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1056">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1057" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1057</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹45.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Hyderabad Pharma</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Kolkata Haldia</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Heavy Industrial Power Inverters</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1057">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1058" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1058</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Vedic Diagnostics &amp; LifeSciences</span>
+                <span class="card-value-tag">₹1.20 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Insulin &amp; Cold-Chain Vaccines</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1058">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1059" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1059</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Deccan Automotive &amp; EV Assemblies</span>
+                <span class="card-value-tag">₹35.0L</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Bengaluru Tech Park</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Automotive Transmission Assemblies</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1059">Investigate ➔</button>
+            </div>
+          </div>
+          <div class="shipment-status-card card-ontime" data-shipment-id="SHP-1060" data-status-type="ON_TIME">
+            <div class="card-left-info">
+              <div class="card-top-row">
+                <span class="card-id">SHP-1060</span>
+                <span class="card-status-badge badge-green">DELIVERED ON-TIME</span>
+                <span class="card-customer-tag">Surya Microelectronics India</span>
+                <span class="card-value-tag">₹2.50 Cr</span>
+              </div>
+              <div class="card-mid-row">
+                <span>Delhi Ncr</span>
+                <span class="card-route-arrow">➔</span>
+                <span>Chennai Auto Hub</span>
+                <span style="color: #64748b; font-size: 10px;">•</span>
+                <span class="card-cargo-tag">Semiconductor Silicon Wafers</span>
+              </div>
+            </div>
+            <div class="card-right-action">
+              <button class="btn-card-investigate" title="Investigate SHP-1060">Investigate ➔</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Embedded Initial Data for 0ms Zero-Latency Execution
+    window.INITIAL_NETWORK_DATA = {"kpis": {"total_tracked": 100, "stalled_undelivered": 10, "exceptions_active": 30, "on_schedule": 70}, "shipments": [{"shipment_id": "SHP-1071", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "UNDELIVERED", "status_label": "STALLED (UNDELIVERED)", "badge_class": "badge-red", "has_exception": true, "root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT"}, {"shipment_id": "SHP-1072", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "UNDELIVERED", "status_label": "STALLED (UNDELIVERED)", "badge_class": "badge-red", "has_exception": true, "root_cause": "JNPT Nhava Sheva dock power disconnection / Reefer temperature alert"}, {"shipment_id": "SHP-1073", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "UNDELIVERED", "status_label": "STALLED (UNDELIVERED)", "badge_class": "badge-red", "has_exception": true, "root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT"}, {"shipment_id": "SHP-1074", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "UNDELIVERED", "status_label": "STALLED (UNDELIVERED)", "badge_class": "badge-red", "has_exception": true, "root_cause": "JNPT Nhava Sheva dock power disconnection / Reefer temperature alert"}, {"shipment_id": "SHP-1075", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "UNDELIVERED", "status_label": "STALLED (UNDELIVERED)", "badge_class": "badge-red", "has_exception": true, "root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT"}, {"shipment_id": "SHP-1076", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "UNDELIVERED", "status_label": "STALLED (UNDELIVERED)", "badge_class": "badge-red", "has_exception": true, "root_cause": "JNPT Nhava Sheva dock power disconnection / Reefer temperature alert"}, {"shipment_id": "SHP-1077", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "UNDELIVERED", "status_label": "STALLED (UNDELIVERED)", "badge_class": "badge-red", "has_exception": true, "root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT"}, {"shipment_id": "SHP-1078", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "UNDELIVERED", "status_label": "STALLED (UNDELIVERED)", "badge_class": "badge-red", "has_exception": true, "root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT"}, {"shipment_id": "SHP-1079", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "UNDELIVERED", "status_label": "STALLED (UNDELIVERED)", "badge_class": "badge-red", "has_exception": true, "root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT"}, {"shipment_id": "SHP-1080", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "UNDELIVERED", "status_label": "STALLED (UNDELIVERED)", "badge_class": "badge-red", "has_exception": true, "root_cause": "JNPT Nhava Sheva dock power disconnection / Reefer temperature alert"}, {"shipment_id": "SHP-1081", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "IN_TRANSIT_EXCEPTION", "status_label": "IN-TRANSIT BREAKDOWN", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Truck transmission oil failure on NH-48 Surat bypass"}, {"shipment_id": "SHP-1082", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "IN_TRANSIT_EXCEPTION", "status_label": "IN-TRANSIT BREAKDOWN", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Truck transmission oil failure on NH-48 Surat bypass"}, {"shipment_id": "SHP-1083", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "IN_TRANSIT_EXCEPTION", "status_label": "IN-TRANSIT BREAKDOWN", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Truck transmission oil failure on NH-48 Surat bypass"}, {"shipment_id": "SHP-1084", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "IN_TRANSIT_EXCEPTION", "status_label": "IN-TRANSIT BREAKDOWN", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Truck transmission oil failure on NH-48 Surat bypass"}, {"shipment_id": "SHP-1085", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "IN_TRANSIT_EXCEPTION", "status_label": "IN-TRANSIT BREAKDOWN", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Truck transmission oil failure on NH-48 Surat bypass"}, {"shipment_id": "SHP-1086", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "IN_TRANSIT_EXCEPTION", "status_label": "IN-TRANSIT BREAKDOWN", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Truck transmission oil failure on NH-48 Surat bypass"}, {"shipment_id": "SHP-1087", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "IN_TRANSIT_EXCEPTION", "status_label": "IN-TRANSIT BREAKDOWN", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Truck transmission oil failure on NH-48 Surat bypass"}, {"shipment_id": "SHP-1088", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "IN_TRANSIT_EXCEPTION", "status_label": "IN-TRANSIT BREAKDOWN", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Truck transmission oil failure on NH-48 Surat bypass"}, {"shipment_id": "SHP-1089", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "IN_TRANSIT_EXCEPTION", "status_label": "IN-TRANSIT BREAKDOWN", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Truck transmission oil failure on NH-48 Surat bypass"}, {"shipment_id": "SHP-1090", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "IN_TRANSIT_EXCEPTION", "status_label": "IN-TRANSIT BREAKDOWN", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Truck transmission oil failure on NH-48 Surat bypass"}, {"shipment_id": "SHP-1061", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "RECOVERED_EXCEPTION", "status_label": "RECOVERED DELAY", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Past locomotive electric traction motor failure on Western DFC recovered"}, {"shipment_id": "SHP-1062", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "RECOVERED_EXCEPTION", "status_label": "RECOVERED DELAY", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Past locomotive electric traction motor failure on Western DFC recovered"}, {"shipment_id": "SHP-1063", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "RECOVERED_EXCEPTION", "status_label": "RECOVERED DELAY", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Past locomotive electric traction motor failure on Western DFC recovered"}, {"shipment_id": "SHP-1064", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "RECOVERED_EXCEPTION", "status_label": "RECOVERED DELAY", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Past locomotive electric traction motor failure on Western DFC recovered"}, {"shipment_id": "SHP-1065", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "RECOVERED_EXCEPTION", "status_label": "RECOVERED DELAY", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Past locomotive electric traction motor failure on Western DFC recovered"}, {"shipment_id": "SHP-1066", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "RECOVERED_EXCEPTION", "status_label": "RECOVERED DELAY", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Past locomotive electric traction motor failure on Western DFC recovered"}, {"shipment_id": "SHP-1067", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "RECOVERED_EXCEPTION", "status_label": "RECOVERED DELAY", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Past locomotive electric traction motor failure on Western DFC recovered"}, {"shipment_id": "SHP-1068", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "RECOVERED_EXCEPTION", "status_label": "RECOVERED DELAY", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Past locomotive electric traction motor failure on Western DFC recovered"}, {"shipment_id": "SHP-1069", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "RECOVERED_EXCEPTION", "status_label": "RECOVERED DELAY", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Past locomotive electric traction motor failure on Western DFC recovered"}, {"shipment_id": "SHP-1070", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "RECOVERED_EXCEPTION", "status_label": "RECOVERED DELAY", "badge_class": "badge-amber", "has_exception": true, "root_cause": "Past locomotive electric traction motor failure on Western DFC recovered"}, {"shipment_id": "SHP-1091", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "IN_TRANSIT_NOMINAL", "status_label": "IN-TRANSIT (SCHEDULED)", "badge_class": "badge-blue", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1092", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "IN_TRANSIT_NOMINAL", "status_label": "IN-TRANSIT (SCHEDULED)", "badge_class": "badge-blue", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1093", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "IN_TRANSIT_NOMINAL", "status_label": "IN-TRANSIT (SCHEDULED)", "badge_class": "badge-blue", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1094", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "IN_TRANSIT_NOMINAL", "status_label": "IN-TRANSIT (SCHEDULED)", "badge_class": "badge-blue", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1095", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "IN_TRANSIT_NOMINAL", "status_label": "IN-TRANSIT (SCHEDULED)", "badge_class": "badge-blue", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1096", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "IN_TRANSIT_NOMINAL", "status_label": "IN-TRANSIT (SCHEDULED)", "badge_class": "badge-blue", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1097", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "IN_TRANSIT_NOMINAL", "status_label": "IN-TRANSIT (SCHEDULED)", "badge_class": "badge-blue", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1098", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "IN_TRANSIT_NOMINAL", "status_label": "IN-TRANSIT (SCHEDULED)", "badge_class": "badge-blue", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1099", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "IN_TRANSIT_NOMINAL", "status_label": "IN-TRANSIT (SCHEDULED)", "badge_class": "badge-blue", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1100", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "IN_TRANSIT_NOMINAL", "status_label": "IN-TRANSIT (SCHEDULED)", "badge_class": "badge-blue", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1001", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1002", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1003", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1004", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1005", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1006", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1007", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1008", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1009", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1010", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1011", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1012", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1013", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1014", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1015", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1016", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1017", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1018", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1019", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1020", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1021", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1022", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1023", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1024", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1025", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1026", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1027", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1028", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1029", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1030", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1031", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1032", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1033", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1034", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1035", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1036", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1037", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1038", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1039", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1040", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1041", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1042", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1043", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1044", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1045", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1046", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1047", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1048", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1049", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1050", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1051", "customer_name": "Bharat BioPharma Laboratories", "customer_tier": "VIP_GOLD", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1052", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1053", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1054", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1055", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1056", "customer_name": "Indus Industrial & Heavy Machinery", "customer_tier": "STANDARD", "cargo_type": "Diagnostic Biologics & Plasma", "is_cold_chain": true, "declared_value_inr": 18000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1057", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Heavy Industrial Power Inverters", "is_cold_chain": false, "declared_value_inr": 4500000.0, "origin": "Hyderabad Pharma", "destination": "Kolkata Haldia", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1058", "customer_name": "Vedic Diagnostics & LifeSciences", "customer_tier": "VIP_GOLD", "cargo_type": "Insulin & Cold-Chain Vaccines", "is_cold_chain": true, "declared_value_inr": 12000000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1059", "customer_name": "Deccan Automotive & EV Assemblies", "customer_tier": "STANDARD", "cargo_type": "Automotive Transmission Assemblies", "is_cold_chain": false, "declared_value_inr": 3500000.0, "origin": "Delhi Ncr", "destination": "Bengaluru Tech Park", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}, {"shipment_id": "SHP-1060", "customer_name": "Surya Microelectronics India", "customer_tier": "VIP_SILVER", "cargo_type": "Semiconductor Silicon Wafers", "is_cold_chain": false, "declared_value_inr": 25000000.0, "origin": "Delhi Ncr", "destination": "Chennai Auto Hub", "status_type": "ON_TIME", "status_label": "DELIVERED ON-TIME", "badge_class": "badge-green", "has_exception": false, "root_cause": "None (On Schedule)"}]};
+  </script>
+  <script src="app.js?v=3.3"></script>
+</body>
+</html>

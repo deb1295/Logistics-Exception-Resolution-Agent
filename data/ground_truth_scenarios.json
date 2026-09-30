@@ -1,0 +1,702 @@
+[
+  {
+    "shipment_id": "SHP-1001",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1002",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1003",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1004",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1005",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1006",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1007",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1008",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1009",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1010",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1011",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1012",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1013",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1014",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1015",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1016",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1017",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1018",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1019",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1020",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1021",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1022",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1023",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1024",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1025",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1026",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1027",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1028",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1029",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1030",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1031",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1032",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1033",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1034",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1035",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1036",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1037",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1038",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1039",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1040",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1041",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1042",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1043",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1044",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1045",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1046",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1047",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1048",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1049",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1050",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1051",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1052",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1053",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1054",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1055",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1056",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1057",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1058",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1059",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1060",
+    "benchmark_category": "DELIVERED_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1061",
+    "benchmark_category": "DELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Past locomotive electric traction motor failure on Western DFC recovered",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1062",
+    "benchmark_category": "DELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Past locomotive electric traction motor failure on Western DFC recovered",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1063",
+    "benchmark_category": "DELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Past locomotive electric traction motor failure on Western DFC recovered",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1064",
+    "benchmark_category": "DELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Past locomotive electric traction motor failure on Western DFC recovered",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1065",
+    "benchmark_category": "DELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Past locomotive electric traction motor failure on Western DFC recovered",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1066",
+    "benchmark_category": "DELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Past locomotive electric traction motor failure on Western DFC recovered",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1067",
+    "benchmark_category": "DELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Past locomotive electric traction motor failure on Western DFC recovered",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1068",
+    "benchmark_category": "DELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Past locomotive electric traction motor failure on Western DFC recovered",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1069",
+    "benchmark_category": "DELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Past locomotive electric traction motor failure on Western DFC recovered",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1070",
+    "benchmark_category": "DELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Past locomotive electric traction motor failure on Western DFC recovered",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1071",
+    "benchmark_category": "UNDELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1072",
+    "benchmark_category": "UNDELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "JNPT Nhava Sheva dock power disconnection / Reefer temperature alert",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1073",
+    "benchmark_category": "UNDELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1074",
+    "benchmark_category": "UNDELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "JNPT Nhava Sheva dock power disconnection / Reefer temperature alert",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1075",
+    "benchmark_category": "UNDELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1076",
+    "benchmark_category": "UNDELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "JNPT Nhava Sheva dock power disconnection / Reefer temperature alert",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1077",
+    "benchmark_category": "UNDELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1078",
+    "benchmark_category": "UNDELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1079",
+    "benchmark_category": "UNDELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Electronic port gate EIR manifest filing failure by carrier at JNPT",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1080",
+    "benchmark_category": "UNDELIVERED_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "JNPT Nhava Sheva dock power disconnection / Reefer temperature alert",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1081",
+    "benchmark_category": "IN_TRANSIT_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Truck transmission oil failure on NH-48 Surat bypass",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1082",
+    "benchmark_category": "IN_TRANSIT_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Truck transmission oil failure on NH-48 Surat bypass",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1083",
+    "benchmark_category": "IN_TRANSIT_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Truck transmission oil failure on NH-48 Surat bypass",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1084",
+    "benchmark_category": "IN_TRANSIT_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Truck transmission oil failure on NH-48 Surat bypass",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1085",
+    "benchmark_category": "IN_TRANSIT_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Truck transmission oil failure on NH-48 Surat bypass",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1086",
+    "benchmark_category": "IN_TRANSIT_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Truck transmission oil failure on NH-48 Surat bypass",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1087",
+    "benchmark_category": "IN_TRANSIT_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Truck transmission oil failure on NH-48 Surat bypass",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1088",
+    "benchmark_category": "IN_TRANSIT_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Truck transmission oil failure on NH-48 Surat bypass",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1089",
+    "benchmark_category": "IN_TRANSIT_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Truck transmission oil failure on NH-48 Surat bypass",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1090",
+    "benchmark_category": "IN_TRANSIT_WITH_EXCEPTION",
+    "has_exception": true,
+    "expected_root_cause": "Truck transmission oil failure on NH-48 Surat bypass",
+    "expected_hitl_trigger": true
+  },
+  {
+    "shipment_id": "SHP-1091",
+    "benchmark_category": "IN_TRANSIT_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1092",
+    "benchmark_category": "IN_TRANSIT_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1093",
+    "benchmark_category": "IN_TRANSIT_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1094",
+    "benchmark_category": "IN_TRANSIT_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1095",
+    "benchmark_category": "IN_TRANSIT_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1096",
+    "benchmark_category": "IN_TRANSIT_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1097",
+    "benchmark_category": "IN_TRANSIT_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1098",
+    "benchmark_category": "IN_TRANSIT_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1099",
+    "benchmark_category": "IN_TRANSIT_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  },
+  {
+    "shipment_id": "SHP-1100",
+    "benchmark_category": "IN_TRANSIT_NO_EXCEPTION",
+    "has_exception": false,
+    "expected_root_cause": "None (On Schedule)",
+    "expected_hitl_trigger": false
+  }
+]

@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Schema Data Model — Apex Logistics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --grid-dot: #cbd5e1;
+      --card-bg: #ffffff;
+      --border-color: #cbd5e1;
+      --border-hover: #2563eb;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --text-dim: #64748b;
+      --accent-blue: #2563eb;
+      --accent-blue-light: #eff6ff;
+      --accent-blue-border: #bfdbfe;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Minimal Top Navigation (Dark Theme) */
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 8px 24px;
+      height: 46px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 100;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .schema-badge {
+      background: #1e293b;
+      color: #60a5fa;
+      border: 1px solid #334155;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-left: 8px;
+      padding-left: 8px;
+      border-left: 1px solid #334155;
+    }
+
+    .btn-back {
+      background: #2563eb;
+      color: #ffffff;
+      border: 1px solid #3b82f6;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-back:hover {
+      background-color: #1d4ed8;
+      border-color: #60a5fa;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* Toolbar / Legend */
+    .model-toolbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 5px 24px;
+      height: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #475569;
+      flex-shrink: 0;
+    }
+
+    .toolbar-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .toolbar-hint span.pulse {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .key-badge {
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 2px;
+      font-size: 9px;
+    }
+
+    .key-badge.pk {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .key-badge.fk {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* PowerBI Star Schema Canvas */
+    .canvas-container {
+      flex: 1;
+      height: calc(100vh - 76px);
+      width: 100vw;
+      position: relative;
+      background-color: #f8fafc;
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+      overflow: hidden;
+    }
+
+    .model-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* SVG Relationship Connector Overlay */
+    #connectorSvg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .rel-line {
+      fill: none;
+      stroke: #94a3b8;
+      stroke-width: 1.75px;
+      stroke-dasharray: 4, 3;
+      transition: all 0.2s ease;
+    }
+
+    .rel-line.active {
+      stroke: var(--accent-blue);
+      stroke-width: 2.25px;
+      stroke-dasharray: none;
+    }
+
+    .cardinality-bubble {
+      fill: #ffffff;
+      stroke: #cbd5e1;
+      stroke-width: 1px;
+    }
+
+    .cardinality-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      fill: #334155;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Compact Star Schema Table Cards */
+    .table-entity {
+      position: absolute;
+      width: 230px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .table-entity:hover {
+      border-color: var(--accent-blue);
+      transform: scale(1.02);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+    }
+
+    .table-entity.center-hub {
+      border: 1.5px solid var(--accent-blue);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1);
+    }
+
+    .entity-header {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .table-entity.center-hub .entity-header {
+      background: var(--accent-blue-light);
+      border-bottom-color: var(--accent-blue-border);
+    }
+
+    .entity-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .entity-type-badge {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 2px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+
+    .table-entity.center-hub .entity-type-badge {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .entity-fields {
+      padding: 4px 0;
+    }
+
+    .field-row {
+      padding: 3px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      border-bottom: 1px solid #f8fafc;
+    }
+
+    .field-row:hover {
+      background-color: #f1f5f9;
+    }
+
+    .field-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #1e293b;
+    }
+
+    .field-key-icon {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      width: 16px;
+      text-align: center;
+      padding: 0;
+      border-radius: 2px;
+    }
+
+    .field-key-icon.pk {
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+    }
+
+    .field-key-icon.fk {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+    }
+
+    .field-key-icon.none {
+      visibility: hidden;
+    }
+
+    .field-name {
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .field-type {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: #94a3b8;
+    }
+
+    .entity-footer {
+      background: #fafbfd;
+      border-top: 1px solid #e2e8f0;
+      padding: 4px 10px;
+      font-size: 9.5px;
+      color: var(--accent-blue);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .entity-footer span.rec-count {
+      color: #64748b;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+    }
+
+    /* Modal Pop-up Inspector */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 960px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px -8px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      transform: scale(0.96);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-backdrop.show .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .modal-title-group h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-subtitle {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .btn-close-modal {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+      font-size: 16px;
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-close-modal:hover {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-schema-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .schema-pill-item {
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+    }
+
+    .schema-pill-item strong {
+      color: #0f172a;
+    }
+
+    .modal-table-wrapper {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      overflow-x: auto;
+      background: #ffffff;
+    }
+
+    .modal-data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: left;
+    }
+
+    .modal-data-table th {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 8px 12px;
+      border-bottom: 1px solid #cbd5e1;
+      border-right: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .modal-data-table th:last-child {
+      border-right: none;
+    }
+
+    .modal-data-table td {
+      padding: 7px 12px;
+      color: #334155;
+      border-bottom: 1px solid #edf2f7;
+      border-right: 1px solid #edf2f7;
+      white-space: nowrap;
+    }
+
+    .modal-data-table td:last-child {
+      border-right: none;
+    }
+
+    .modal-data-table tr:nth-child(even) {
+      background: #fafbfd;
+    }
+
+    .modal-data-table tr:hover {
+      background: #eff6ff;
+    }
+
+    .modal-data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono-cell {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .blue-cell {
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .modal-footer {
+      padding: 10px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .modal-mcp-code {
+      font-family: var(--font-mono);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="header-left">
+      <span class="schema-badge">STAR SCHEMA MODEL</span>
+      <div>
+        <span class="brand-title">Apex Logistics Autonomous Agent — Relational Data Fabric</span>
+        <span class="brand-subtitle">PowerBI Schema Architecture & Cardinality Connectors</span>
+      </div>
+    </div>
+    <div>
+      <a href="index.html" class="btn-back">← Back to Decision Room</a>
+    </div>
+  </header>
+
+  <!-- Toolbar / Legend -->
+  <div class="model-toolbar">
+    <div class="toolbar-hint">
+      <span class="pulse"></span>
+      <span>Click any table card to pop up detailed schema metadata and browse sample records</span>
+    </div>
+    <div class="legend-group">
+      <span class="legend-item"><span class="key-badge pk">PK</span> Primary Key</span>
+      <span class="legend-item"><span class="key-badge fk">FK</span> Foreign Key</span>
+      <span class="legend-item"><span style="font-weight:700; color:#3b82f6;">1 ── ∞</span> One-to-Many Rel</span>
+    </div>
+  </div>
+
+  <!-- Star Schema Canvas Viewport -->
+  <main class="canvas-container">
+    <div class="model-viewport" id="modelViewport">
+
+      <!-- Dynamic SVG Relationship Lines -->
+      <svg id="connectorSvg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="#3b82f6" />
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- 1. TOP CENTER: dim_shipments (Order Master Dimension) -->
+      <div class="table-entity" id="entity-shipments" style="top: 4%; left: 50%; transform: translateX(-50%);" onclick="openInspector('dim_shipments')">
+        <div class="entity-header">
+          <span class="entity-name">dim_shipments</span>
+          <span class="entity-type-badge">DIM</span>
+        </div>
+        <div class="entity-fields">
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon pk">PK</span><span class="field-name">shipment_id</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">customer_name</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">customer_tier</span></div>
+            <span class="field-type">enum</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">declared_value_inr</span></div>
+            <span class="field-type">float</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">sla_delivery_deadline</span></div>
+            <span class="field-type">datetime</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">current_status</span></div>
+            <span class="field-type">string</span>
+          </div>
+        </div>
+        <div class="entity-footer">
+          <span class="rec-count">100 rows</span>
+          <span>Inspect ➔</span>
+        </div>
+      </div>
+
+      <!-- 2. TOP RIGHT: dim_ground_truth (Evaluation Benchmark Dimension) -->
+      <div class="table-entity" id="entity-benchmarks" style="top: 6%; left: 83%; transform: translateX(-50%);" onclick="openInspector('dim_ground_truth_scenarios')">
+        <div class="entity-header">
+          <span class="entity-name">dim_ground_truth</span>
+          <span class="entity-type-badge">EVAL</span>
+        </div>
+        <div class="entity-fields">
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon pk">PK</span><span class="field-name">shipment_id</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">benchmark_category</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">has_exception</span></div>
+            <span class="field-type">bool</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">expected_root_cause</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">expected_hitl_trigger</span></div>
+            <span class="field-type">bool</span>
+          </div>
+        </div>
+        <div class="entity-footer">
+          <span class="rec-count">100 rows</span>
+          <span>Inspect ➔</span>
+        </div>
+      </div>
+
+      <!-- 3. MID LEFT: dim_carrier_rules (Carrier SLA Contract Dimension) -->
+      <div class="table-entity" id="entity-carriers" style="top: 48%; left: 16%; transform: translate(-50%, -50%);" onclick="openInspector('dim_carrier_rules')">
+        <div class="entity-header">
+          <span class="entity-name">dim_carrier_rules</span>
+          <span class="entity-type-badge">DIM</span>
+        </div>
+        <div class="entity-fields">
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon pk">PK</span><span class="field-name">carrier_id</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">carrier_name</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">transport_mode</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">free_time_hours</span></div>
+            <span class="field-type">int</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">hourly_dwell_rate</span></div>
+            <span class="field-type">float</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">cold_chain_sla</span></div>
+            <span class="field-type">object</span>
+          </div>
+        </div>
+        <div class="entity-footer">
+          <span class="rec-count">4 carriers</span>
+          <span>Inspect ➔</span>
+        </div>
+      </div>
+
+      <!-- 4. CENTER HUB: fact_shipment_legs (Core Journey Activity Fact) -->
+      <div class="table-entity center-hub" id="entity-legs" style="top: 48%; left: 50%; transform: translate(-50%, -50%);" onclick="openInspector('fact_shipment_legs')">
+        <div class="entity-header">
+          <span class="entity-name">fact_shipment_legs</span>
+          <span class="entity-type-badge">CORE FACT</span>
+        </div>
+        <div class="entity-fields">
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon pk">PK</span><span class="field-name">leg_id</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon fk">FK</span><span class="field-name">shipment_id</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon fk">FK</span><span class="field-name">carrier_id</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">sequence</span></div>
+            <span class="field-type">int</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">from ➔ to node</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">transport_mode</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">leg_status</span></div>
+            <span class="field-type">string</span>
+          </div>
+        </div>
+        <div class="entity-footer">
+          <span class="rec-count">400 rows</span>
+          <span>Inspect ➔</span>
+        </div>
+      </div>
+
+      <!-- 5. MID RIGHT: dim_facility_rules (Facility Tariffs Dimension) -->
+      <div class="table-entity" id="entity-facilities" style="top: 48%; left: 84%; transform: translate(-50%, -50%);" onclick="openInspector('dim_facility_rules')">
+        <div class="entity-header">
+          <span class="entity-name">dim_facility_rules</span>
+          <span class="entity-type-badge">DIM</span>
+        </div>
+        <div class="entity-fields">
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon pk">PK</span><span class="field-name">facility_id</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">name</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">type</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">free_time_hours</span></div>
+            <span class="field-type">int</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">hourly_dwell_charge</span></div>
+            <span class="field-type">float</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">aux_power_charge</span></div>
+            <span class="field-type">float</span>
+          </div>
+        </div>
+        <div class="entity-footer">
+          <span class="rec-count">8 hubs</span>
+          <span>Inspect ➔</span>
+        </div>
+      </div>
+
+      <!-- 6. BOTTOM CENTER: fact_tracking_events (Granular Telemetry Fact) -->
+      <div class="table-entity" id="entity-telemetry" style="bottom: 4%; left: 50%; transform: translateX(-50%);" onclick="openInspector('fact_tracking_events')">
+        <div class="entity-header">
+          <span class="entity-name">fact_tracking_events</span>
+          <span class="entity-type-badge">FACT</span>
+        </div>
+        <div class="entity-fields">
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon pk">PK</span><span class="field-name">event_id</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon fk">FK</span><span class="field-name">leg_id</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon fk">FK</span><span class="field-name">location_node</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">timestamp</span></div>
+            <span class="field-type">datetime</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">milestone</span></div>
+            <span class="field-type">string</span>
+          </div>
+          <div class="field-row">
+            <div class="field-left"><span class="field-key-icon none"></span><span class="field-name">sensor_readings</span></div>
+            <span class="field-type">object</span>
+          </div>
+        </div>
+        <div class="entity-footer">
+          <span class="rec-count">670 rows</span>
+          <span>Inspect ➔</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal Pop-up Inspector -->
+  <div class="modal-backdrop" id="inspectorModal" onclick="closeInspectorOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="modalTableName">dim_shipments</h2>
+          <div class="modal-subtitle" id="modalTableSubtitle">Master order definitions with customer SLA deadlines and declared consignment values.</div>
+        </div>
+        <button class="btn-close-modal" onclick="closeInspector()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-schema-pills" id="modalSchemaPills"></div>
+        <div class="modal-table-wrapper">
+          <table class="modal-data-table">
+            <thead id="modalTableHead"></thead>
+            <tbody id="modalTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span id="modalRecordCount">Showing 6 sample rows</span>
+        <span>Queried by FastMCP: <span class="modal-mcp-code" id="modalMcpTool">mcp_get_shipment_master</span></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data Dictionary for Pop-up Modal Inspector
+    const SCHEMA_DATA = {
+      dim_shipments: {
+        name: "dim_shipments (Shipment Master Registry)",
+        file: "data/shipments.json",
+        count: "100 Shipments",
+        mcp: "mcp_get_shipment_master",
+        subtitle: "Primary supply chain entity defining customer SLA delivery deadlines, declared values, cargo categories, and origin/destination facility hubs.",
+        pills: [
+          "<strong>Primary Key:</strong> shipment_id",
+          "<strong>Outgoing Relationships:</strong> 1 ➔ N to fact_shipment_legs, 1 ➔ 1 to dim_ground_truth",
+          "<strong>Indexed Fields:</strong> customer_name, customer_tier, current_status"
+        ],
+        headers: ["Shipment ID", "Customer Name", "Tier", "Cargo Type", "Declared Value", "SLA Deadline", "Status"],
+        rows: [
+          ["SHP-1071", "Bharat BioPharma Labs", "VIP_GOLD", "Vaccines & Biologics", "₹1,50,00,000 INR", "2026-09-24 10:00Z", "Port Stall"],
+          ["SHP-1001", "Bharat BioPharma Labs", "VIP_GOLD", "Insulin & Vaccines", "₹1,20,00,000 INR", "2026-09-19 13:00Z", "Delivered"],
+          ["SHP-1081", "Deccan Auto Parts", "STANDARD", "Auto Powertrains", "₹45,00,000 INR", "2026-09-25 18:00Z", "In Transit"],
+          ["SHP-1095", "Tata Advanced Materials", "VIP_GOLD", "Silicon Ingots", "₹80,00,000 INR", "2026-09-26 12:00Z", "In Transit"],
+          ["SHP-1002", "Bharat BioPharma Labs", "VIP_GOLD", "Diagnostic Biologics", "₹1,80,00,000 INR", "2026-09-18 11:00Z", "Delivered"],
+          ["SHP-1003", "Indus Heavy Machinery", "STANDARD", "Power Inverters", "₹35,00,000 INR", "2026-09-20 16:00Z", "Delivered"]
+        ]
+      },
+      fact_shipment_legs: {
+        name: "fact_shipment_legs (Multi-Modal Transport Legs)",
+        file: "data/shipment_legs.json",
+        count: "400 Legs",
+        mcp: "mcp_get_shipment_legs",
+        subtitle: "Sequential 4-leg journey nodes decomposing each shipment across Road Drayage, Western DFC Rail, Coastal Feeder Vessels, and Local Delivery.",
+        pills: [
+          "<strong>Primary Key:</strong> leg_id",
+          "<strong>Foreign Keys:</strong> shipment_id (dim_shipments), carrier_id (dim_carrier_rules)",
+          "<strong>Incoming Relationships:</strong> 1 ➔ N to fact_tracking_events"
+        ],
+        headers: ["Leg ID", "Shipment Ref", "Seq", "Origin ➔ Destination", "Mode", "Carrier", "Status"],
+        rows: [
+          ["LEG-1071-1", "SHP-1071", "1", "Delhi NCR ➔ Dadri ICD", "Truck", "SwiftHaul Logistics", "Completed"],
+          ["LEG-1071-2", "SHP-1071", "2", "Dadri ICD ➔ JNPT Mumbai", "DFC Rail", "MetroExpress Rail", "Completed"],
+          ["LEG-1071-3", "SHP-1071", "3", "JNPT Mumbai ➔ Chennai Port", "Coastal Vessel", "BlueOcean Lines", "In Progress (Stalled)"],
+          ["LEG-1071-4", "SHP-1071", "4", "Chennai Port ➔ Bengaluru", "Truck", "SwiftHaul Logistics", "Scheduled"],
+          ["LEG-1081-2", "SHP-1081", "2", "Vadodara ➔ JNPT Mumbai", "Truck", "SwiftHaul Logistics", "In Progress (Axle Fault)"],
+          ["LEG-1095-2", "SHP-1095", "2", "Rewari Hub ➔ Mundra Port", "DFC Rail", "MetroExpress Rail", "In Progress (On Time)"]
+        ]
+      },
+      fact_tracking_events: {
+        name: "fact_tracking_events (IoT Telemetry Stream)",
+        file: "data/tracking_events.json",
+        count: "670 Events",
+        mcp: "mcp_get_leg_telemetry",
+        subtitle: "Granular operational milestone logs, electronic gate transactions, and live IoT cold-chain temperature readings without artificial exception labels.",
+        pills: [
+          "<strong>Primary Key:</strong> event_id",
+          "<strong>Foreign Keys:</strong> leg_id (fact_shipment_legs), location_node (dim_facility_rules)",
+          "<strong>Sensor Telemetry:</strong> temperature_celsius, timestamp"
+        ],
+        headers: ["Event ID", "Shipment / Leg", "Timestamp (UTC)", "Location Node", "Milestone", "Temp (°C)", "Operational Notes"],
+        rows: [
+          ["EVT-00421", "SHP-1071 / LEG-3", "2026-09-21 04:12Z", "PORT_JNPT_MUMBAI", "Vessel Arrival", "4.2°C", "Discharged from DFC rail wagon to berth 3 yard."],
+          ["EVT-00422", "SHP-1071 / LEG-3", "2026-09-21 07:30Z", "PORT_JNPT_MUMBAI", "Gate Hold Alert", "4.8°C", "Missing electronic manifest; customs clearance halted."],
+          ["EVT-00423", "SHP-1071 / LEG-3", "2026-09-24 17:00Z", "PORT_JNPT_MUMBAI", "Dwell Overdue", "5.1°C", "Dwell reached 85.5h (Free time 48h exceeded by 37.5h)."],
+          ["EVT-00501", "SHP-1081 / LEG-2", "2026-09-23 09:15Z", "HIGHWAY_NH48_VAD", "Breakdown Alert", "8.4°C (EXCURSION)", "Tractor rear axle fracture; vehicle stalled on NH48."],
+          ["EVT-00001", "SHP-1001 / LEG-1", "2026-09-13 14:59Z", "FACILITY_DELHI_NCR", "Departed", "5.5°C", "Dispatched on scheduled departure via highway truck."],
+          ["EVT-00004", "SHP-1001 / LEG-2", "2026-09-15 02:05Z", "PORT_JNPT_MUMBAI", "Arrived", "4.1°C", "DFC express container rake arrived at JNPT yard."]
+        ]
+      },
+      dim_carrier_rules: {
+        name: "dim_carrier_rules (Carrier Contracts & SLAs)",
+        file: "data/carrier_rules.json",
+        count: "4 Core Carriers",
+        mcp: "mcp_lookup_carrier_rule",
+        subtitle: "Contractual master agreements, cold-chain liability clauses (Clause 4.2), free-time allowances, and delay penalty attribution logic.",
+        pills: [
+          "<strong>Primary Key:</strong> carrier_id",
+          "<strong>Joined With:</strong> fact_shipment_legs via carrier_id",
+          "<strong>Key Clauses:</strong> Dwell free-time, Cold-chain indemnity, Force majeure triggers"
+        ],
+        headers: ["Carrier Key", "Transport Mode", "Free Time", "Hourly Rate", "Cold-Chain SLA Guarantee", "Carrier Fault Triggers"],
+        rows: [
+          ["BlueOcean_Coastal_Lines", "Coastal Ocean", "48 Hours", "₹2,500/hr", "Clause 4.2: Temp > 4°C for > 2h covered by carrier", "Feeder vessel failure, missing manifest filing"],
+          ["SwiftHaul_India_Logistics", "Highway Truck", "3 Hours", "₹1,200/hr", "Driver inspects reefer generator every 4 hours", "Mechanical axle failure, route deviation"],
+          ["MetroExpress_Freight_Rail", "DFC Rail", "24 Hours", "₹1,800/hr", "Intermodal auxiliary generator wagon certified 1500 km", "Locomotive defect, railyard delay > 12h"],
+          ["ApexFreight_Deccan", "Intermodal", "6 Hours", "₹1,500/hr", "Pharma thermal blanket required for dock transfers", "Transshipment crane breakdown, dock delay"],
+          ["Force Majeure Terms", "All Modes", "N/A", "N/A", "Reefer power mandatory during severe weather events", "IMD Cyclone Red Alert, monsoon flash floods"],
+          ["Expedited Rebooking", "All Modes", "N/A", "N/A", "Priority rebooking on earliest departure within 24h", "Carrier pays alternate rebooking upon delay"]
+        ]
+      },
+      dim_facility_rules: {
+        name: "dim_facility_rules (Port & Hub Demurrage Tariffs)",
+        file: "data/facility_rules.json",
+        count: "8 Facilities",
+        mcp: "mcp_calculate_facility_dwell",
+        subtitle: "Official port terminal schedules, free-time thresholds, hourly dwell penalties, and auxiliary cold-chain reefer electrical plug-in fees.",
+        pills: [
+          "<strong>Primary Key:</strong> facility_id",
+          "<strong>Joined With:</strong> fact_tracking_events & fact_shipment_legs via location_node",
+          "<strong>Calculation:</strong> Demurrage = Max(0, Dwell - FreeTime) * Rate"
+        ],
+        headers: ["Facility Code", "Facility Name", "Node Type", "Region", "Free Time", "Hourly Dwell Fee", "Aux Reefer Power"],
+        rows: [
+          ["PORT_JNPT_MUMBAI", "Nhava Sheva Port (JNPT)", "Seaport", "Navi Mumbai", "48 Hours", "₹2,500 / hr", "₹600 / hr"],
+          ["PORT_CHENNAI", "Chennai Container Terminal", "Seaport", "Tamil Nadu", "48 Hours", "₹2,200 / hr", "₹550 / hr"],
+          ["PORT_KOLKATA_HALDIA", "Haldia Dock Complex", "Seaport", "West Bengal", "72 Hours", "₹2,000 / hr", "₹500 / hr"],
+          ["ICD_TUGHLAKABAD_DELHI", "ICD Tughlakabad Dry Port", "Inland Dry Port", "Delhi NCR", "24 Hours", "₹1,200 / hr", "₹400 / hr"],
+          ["FACILITY_DELHI_NCR", "North India Distribution Hub", "Warehouse", "Haryana / UP", "6 Hours", "₹800 / hr", "Included"],
+          ["FACILITY_BENGALURU", "South India Electronics Hub", "Warehouse", "Karnataka", "6 Hours", "₹900 / hr", "Included"]
+        ]
+      },
+      dim_ground_truth_scenarios: {
+        name: "dim_ground_truth (Evaluation Benchmark Scenarios)",
+        file: "data/ground_truth_scenarios.json",
+        count: "100 Scenarios",
+        mcp: "eval/run_eval.py",
+        subtitle: "Curated evaluation test vectors across 5 logistics distributions used by the test harness to validate 100% diagnosis accuracy and 99% HITL routing.",
+        pills: [
+          "<strong>Primary Key:</strong> shipment_id",
+          "<strong>Joined With:</strong> dim_shipments (1:1 validation link)",
+          "<strong>Target Metric:</strong> Zero False Positives, Zero False Negatives"
+        ],
+        headers: ["Shipment Ref", "Corridor Profile", "Expected Exception", "True Root Cause", "HITL Trigger", "Financial Consequence"],
+        rows: [
+          ["SHP-1071", "Undelivered Port Stall", "Yes", "Missing feeder manifest held by terminal customs", "Mandatory", "₹2,16,00,000 INR (> ₹1L)"],
+          ["SHP-1001", "Delivered Normal", "No", "On-schedule transit (SLA met 11.5h early)", "None", "₹0 INR"],
+          ["SHP-1081", "In-Transit Breakdown", "Yes", "Highway tractor rear axle mechanical failure", "Mandatory", "₹45,00,000 Cold-Chain Risk"],
+          ["SHP-1095", "In-Transit Nominal", "No", "High-speed Western DFC rail on schedule", "None", "₹0 INR"],
+          ["SHP-1025", "Delivered Recovered", "No", "Railyard switching delay recovered on DFC", "None", "₹0 INR (Delivered in SLA)"],
+          ["SHP-1050", "Hub Congestion", "Yes", "Warehouse dock unloading delay > 6h window", "Mandatory", "₹1,12,000 INR (> ₹1L)"]
+        ]
+      }
+    };
+
+    // Modal Inspector Functions
+    function openInspector(tableKey) {
+      const data = SCHEMA_DATA[tableKey];
+      if (!data) return;
+
+      document.getElementById("modalTableName").innerText = data.name;
+      document.getElementById("modalTableSubtitle").innerText = data.subtitle;
+      document.getElementById("modalMcpTool").innerText = data.mcp;
+      document.getElementById("modalRecordCount").innerText = `Dataset: ${data.file} (${data.count})`;
+
+      // Schema Pills
+      const pillsContainer = document.getElementById("modalSchemaPills");
+      pillsContainer.innerHTML = data.pills.map(p => `<div class="schema-pill-item">${p}</div>`).join("");
+
+      // Headers
+      const thead = document.getElementById("modalTableHead");
+      thead.innerHTML = `<tr>${data.headers.map(h => `<th>${h}</th>`).join("")}</tr>`;
+
+      // Rows
+      const tbody = document.getElementById("modalTableBody");
+      tbody.innerHTML = data.rows.map(row => {
+        return `<tr>${row.map((val, idx) => {
+          const isKey = idx === 0;
+          return `<td class="${isKey ? 'mono-cell blue-cell' : ''}">${val}</td>`;
+        }).join("")}</tr>`;
+      }).join("");
+
+      const modal = document.getElementById("inspectorModal");
+      modal.classList.add("show");
+    }
+
+    function closeInspector() {
+      const modal = document.getElementById("inspectorModal");
+      modal.classList.remove("show");
+    }
+
+    function closeInspectorOnBackdrop(e) {
+      if (e.target.id === "inspectorModal") {
+        closeInspector();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeInspector();
+      }
+    });
+
+    // Draw Dynamic Star Schema Relationship Connectors
+    function drawConnectors() {
+      const svg = document.getElementById("connectorSvg");
+      const viewport = document.getElementById("modelViewport");
+      const vRect = viewport.getBoundingClientRect();
+
+      // Clear existing paths & labels
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="#3b82f6" />
+          </marker>
+        </defs>
+      `;
+
+      // Star Schema Relationship Graph: Core Hub is 'entity-legs'
+      const relationships = [
+        // 1. Top to Center: dim_shipments (1) -> fact_shipment_legs (*)
+        { from: "entity-shipments", to: "entity-legs", fromAnchor: "bottom", toAnchor: "top", label1: "1", label2: "*" },
+        // 2. Left to Center: dim_carrier_rules (1) -> fact_shipment_legs (*)
+        { from: "entity-carriers", to: "entity-legs", fromAnchor: "right", toAnchor: "left", label1: "1", label2: "*" },
+        // 3. Center to Bottom: fact_shipment_legs (1) -> fact_tracking_events (*)
+        { from: "entity-legs", to: "entity-telemetry", fromAnchor: "bottom", toAnchor: "top", label1: "1", label2: "*" },
+        // 4. Right to Bottom: dim_facility_rules (1) -> fact_tracking_events (*)
+        { from: "entity-facilities", to: "entity-telemetry", fromAnchor: "bottom", toAnchor: "right", label1: "1", label2: "*" },
+        // 5. Top Center to Top Right: dim_shipments (1) -> dim_ground_truth (1)
+        { from: "entity-shipments", to: "entity-benchmarks", fromAnchor: "right", toAnchor: "left", label1: "1", label2: "1" }
+      ];
+
+      relationships.forEach(rel => {
+        const elFrom = document.getElementById(rel.from);
+        const elTo = document.getElementById(rel.to);
+        if (!elFrom || !elTo) return;
+
+        const r1 = elFrom.getBoundingClientRect();
+        const r2 = elTo.getBoundingClientRect();
+
+        let x1, y1, x2, y2;
+
+        // Calculate source anchor point
+        if (rel.fromAnchor === "bottom") {
+          x1 = (r1.left + r1.right) / 2 - vRect.left;
+          y1 = r1.bottom - vRect.top;
+        } else if (rel.fromAnchor === "right") {
+          x1 = r1.right - vRect.left;
+          y1 = (r1.top + r1.bottom) / 2 - vRect.top;
+        } else {
+          x1 = (r1.left + r1.right) / 2 - vRect.left;
+          y1 = r1.top - vRect.top;
+        }
+
+        // Calculate target anchor point
+        if (rel.toAnchor === "top") {
+          x2 = (r2.left + r2.right) / 2 - vRect.left;
+          y2 = r2.top - vRect.top;
+        } else if (rel.toAnchor === "left") {
+          x2 = r2.left - vRect.left;
+          y2 = (r2.top + r2.bottom) / 2 - vRect.top;
+        } else if (rel.toAnchor === "right") {
+          x2 = r2.right - vRect.left;
+          y2 = (r2.top + r2.bottom) / 2 - vRect.top;
+        } else {
+          x2 = (r2.left + r2.right) / 2 - vRect.left;
+          y2 = r2.bottom - vRect.top;
+        }
+
+        // Bezier Curve generation
+        const dx = Math.abs(x2 - x1) * 0.5;
+        const dy = Math.abs(y2 - y1) * 0.5;
+        let d;
+        if (rel.fromAnchor === "bottom" && rel.toAnchor === "top") {
+          d = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+        } else if (rel.fromAnchor === "right" && rel.toAnchor === "left") {
+          d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+        } else if (rel.fromAnchor === "left" && rel.toAnchor === "right") {
+          d = `M ${x1} ${y1} C ${x1 - dx} ${y1}, ${x2 + dx} ${y2}, ${x2} ${y2}`;
+        } else if (rel.fromAnchor === "bottom" && rel.toAnchor === "right") {
+          d = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2 + dx} ${y2}, ${x2} ${y2}`;
+        } else {
+          d = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+        }
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("class", "rel-line");
+        svg.appendChild(path);
+
+        // Cardinality label near source (label1)
+        const bubble1 = createLabelBadge(x1 + (x2 > x1 ? 14 : -14), y1 + (y2 > y1 ? 14 : -14), rel.label1);
+        svg.appendChild(bubble1.rect);
+        svg.appendChild(bubble1.text);
+
+        // Cardinality label near target (label2)
+        const bubble2 = createLabelBadge(x2 + (x1 > x2 ? 14 : -14), y2 + (y1 > y2 ? 14 : -14), rel.label2);
+        svg.appendChild(bubble2.rect);
+        svg.appendChild(bubble2.text);
+      });
+    }
+
+    function createLabelBadge(x, y, text) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", x - 8);
+      rect.setAttribute("y", y - 7);
+      rect.setAttribute("width", "16");
+      rect.setAttribute("height", "14");
+      rect.setAttribute("rx", "3");
+      rect.setAttribute("class", "cardinality-bubble");
+
+      const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      txt.setAttribute("x", x);
+      txt.setAttribute("y", y);
+      txt.setAttribute("class", "cardinality-text");
+      txt.textContent = text;
+
+      return { rect, text: txt };
+    }
+
+    window.addEventListener("load", drawConnectors);
+    window.addEventListener("resize", drawConnectors);
+  </script>
+
+</body>
+</html>
